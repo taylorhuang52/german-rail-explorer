@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>德國鐵道漫遊 · 12 站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14161B;
+    --panel: #1D2027;
+    --panel-2: #242833;
+    --line: #343a47;
+    --red: #EC0016;
+    --red-deep: #B5000F;
+    --amber: #FFB81C;
+    --text: #F2EFE6;
+    --muted: #8B92A1;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3, .display{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* ---------- header ---------- */
+  header{
+    background: linear-gradient(90deg, var(--red-deep), var(--red) 55%, var(--red-deep));
+    padding: 28px 6vw 22px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:4px solid #0d0e11;
+  }
+  header::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 10px, transparent 10px 20px);
+    animation: drift 16s linear infinite;
+  }
+  @keyframes drift{ from{ transform:translateX(0);} to{ transform:translateX(140px);} }
+  header .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:#FFE3C2;
+    letter-spacing:0.18em;
+    position:relative; z-index:1;
+  }
+  header h1{
+    margin:6px 0 4px;
+    font-size: clamp(28px, 5vw, 48px);
+    color:#fff;
+    position:relative; z-index:1;
+  }
+  header p{
+    max-width:640px;
+    color:#FFE9DA;
+    font-size:14.5px;
+    line-height:1.6;
+    position:relative; z-index:1;
+    margin:0;
+  }
+  .selection-status{
+    margin-top:16px;
+    display:flex; align-items:center; gap:10px;
+    position:relative; z-index:1;
+  }
+  .dot{
+    width:30px; height:30px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.6);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono', monospace; font-weight:700; font-size:13px;
+    color:#fff;
+    background:rgba(0,0,0,0.15);
+    transition:.25s;
+  }
+  .dot.filled{ background:#fff; color:var(--red-deep); border-color:#fff; }
+  .selection-status span.txt{
+    color:#fff; font-size:13.5px; font-family:'Space Mono', monospace;
+  }
+
+  /* ---------- main grid ---------- */
+  main{ padding: 30px 6vw 140px; }
+  .section-label{
+    color:var(--muted);
+    font-size:12px;
+    letter-spacing:0.18em;
+    margin:0 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:16px;
+  }
+  @media (max-width: 980px){ .grid{ grid-template-columns: repeat(3,1fr); } }
+  @media (max-width: 680px){ .grid{ grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 420px){ .grid{ grid-template-columns: 1fr; } }
+
+  .card{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    cursor:pointer;
+    text-align:left;
+    padding:0;
+    color:var(--text);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    opacity:0; transform:translateY(14px);
+    animation: riseIn .5s forwards;
+  }
+  .card:nth-child(1){animation-delay:.02s}.card:nth-child(2){animation-delay:.06s}
+  .card:nth-child(3){animation-delay:.10s}.card:nth-child(4){animation-delay:.14s}
+  .card:nth-child(5){animation-delay:.18s}.card:nth-child(6){animation-delay:.22s}
+  .card:nth-child(7){animation-delay:.26s}.card:nth-child(8){animation-delay:.30s}
+  .card:nth-child(9){animation-delay:.34s}.card:nth-child(10){animation-delay:.38s}
+  .card:nth-child(11){animation-delay:.42s}.card:nth-child(12){animation-delay:.46s}
+  @keyframes riseIn{ to{ opacity:1; transform:translateY(0); } }
+
+  .card:hover{ transform:translateY(-3px); border-color:#4a5163; }
+  .card:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+  .card.selected{
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px var(--red), 0 10px 24px rgba(236,0,22,0.25);
+  }
+  .thumb-wrap{
+    width:100%; aspect-ratio: 4/3;
+    background: linear-gradient(135deg,#2a2f3a,#1a1d24);
+    position:relative; overflow:hidden;
+  }
+  .thumb-wrap img{
+    width:100%; height:100%; object-fit:cover;
+    display:block;
+    opacity:0; transition:opacity .4s;
+  }
+  .thumb-wrap img.loaded{ opacity:1; }
+  .thumb-fallback{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:30px; color:#525a69;
+  }
+  .badge{
+    position:absolute; top:8px; right:8px;
+    width:26px; height:26px; border-radius:50%;
+    background: var(--red);
+    color:#fff; font-family:'Space Mono',monospace; font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.4);
+    transform: scale(0); transition: transform .2s;
+  }
+  .card.selected .badge{ transform:scale(1); }
+  .card-body{ padding:10px 12px 12px; }
+  .card-body .de{ font-size:11px; color:var(--muted); font-family:'Space Mono',monospace; }
+  .card-body .zh{ font-size:16px; font-weight:600; margin:2px 0 6px; font-family:'Oswald',sans-serif; letter-spacing:0.01em; }
+  .card-body .blurb{ font-size:12.3px; color:#B9BEC8; line-height:1.45; min-height:34px; }
+
+  /* ---------- departure board ---------- */
+  .board-dock{
+    position:fixed; left:0; right:0; bottom:0;
+    display:flex; justify-content:center;
+    padding: 0 4vw 18px;
+    pointer-events:none;
+    z-index:50;
+  }
+  .board{
+    pointer-events:auto;
+    width:min(880px, 100%);
+    background: #0E1014;
+    border:1px solid #2c313c;
+    border-top:4px solid var(--amber);
+    border-radius:12px 12px 8px 8px;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.55);
+    padding:18px 20px 16px;
+    transform: translateY(140%);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .board.show{ transform: translateY(0); }
+  .board-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:14px; border-bottom:1px dashed #2c313c; padding-bottom:10px; margin-bottom:12px;
+  }
+  .board-route{ font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.03em; color:#fff; }
+  .board-route .arrow{ color:var(--amber); margin:0 8px; }
+  .board-sub{ font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); margin-top:4px; }
+  .reset-btn{
+    background:transparent; border:1px solid #3c4150; color:var(--muted);
+    font-family:'Space Mono',monospace; font-size:11px; padding:6px 12px;
+    border-radius:6px; cursor:pointer; white-space:nowrap;
+  }
+  .reset-btn:hover{ border-color:var(--red); color:#fff; }
+
+  .flap-row{
+    display:grid;
+    grid-template-columns: 96px 1fr auto;
+    gap:14px;
+    align-items:center;
+    padding:6px 0;
+  }
+  .flap-label{ font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:0.08em; }
+  .flap-value{
+    font-family:'Space Mono',monospace; font-size:15px; color:var(--amber);
+    overflow:hidden;
+  }
+  .flap-value .flip{
+    display:inline-block;
+    animation: flipIn .35s ease;
+  }
+  @keyframes flipIn{
+    0%{ transform: rotateX(75deg); opacity:0; }
+    100%{ transform: rotateX(0deg); opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .flap-value .flip{ animation:none; }
+    .board{ transition:none; }
+  }
+  .legs{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .leg-card{
+    display:flex; align-items:center; gap:10px;
+    background: var(--panel-2);
+    border:1px solid #303644;
+    border-radius:8px;
+    padding:7px 10px 7px 7px;
+    flex:1 1 240px;
+  }
+  .leg-card img{
+    width:54px; height:40px; object-fit:cover; border-radius:5px; flex-shrink:0;
+    background:#2a2f3a;
+  }
+  .leg-text{ font-size:12px; line-height:1.4; }
+  .leg-text .lt-line{ font-family:'Space Mono',monospace; color:#fff; font-size:12.5px; }
+  .leg-text .lt-route{ color:var(--muted); }
+  .board-foot{
+    margin-top:12px; font-size:10.6px; color:#5b6172; line-height:1.5;
+  }
+  .empty-hint{
+    pointer-events:auto;
+    background:#0E1014; border:1px solid #2c313c; border-radius:10px;
+    padding:10px 18px; font-family:'Space Mono',monospace; font-size:12px; color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">DEUTSCHE BAHNREISE · ABFAHRT</div>
+  <h1>德國鐵道漫遊 · 12 站</h1>
+  <p>從柏林到新天鵝堡，這 12 個德國必訪景點之間，全部能靠火車或巴士串連。點選任意兩個地點，月台看板就會即時算出交通方式、班次與車程。</p>
+  <div class="selection-status">
+    <div class="dot" id="dot1">1</div>
+    <div class="dot" id="dot2">2</div>
+    <span class="txt" id="statusTxt">請選擇第 1 個地點</span>
+  </div>
+</header>
+
+<main>
+  <div class="section-label">12 個目的地</div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="board-dock">
+  <div class="empty-hint" id="emptyHint">再選 1 個地點，查看交通方式</div>
+  <div class="board" id="board">
+    <div class="board-top">
+      <div>
+        <div class="board-route" id="boardRoute">— ⇌ —</div>
+        <div class="board-sub" id="boardSub">距離 — km</div>
+      </div>
+      <button class="reset-btn" id="resetBtn">清除選擇 ✕</button>
+    </div>
+
+    <div class="flap-row">
+      <div class="flap-label">交通方式</div>
+      <div class="flap-value" id="vMode"><span class="flip">—</span></div>
+      <div></div>
+    </div>
+    <div class="flap-row">
+      <div class="flap-label">營運單位</div>
+      <div class="flap-value" id="vOperator"><span class="flip">—</span></div>
+      <div></div>
+    </div>
+    <div class="flap-row">
+      <div class="flap-label">班距</div>
+      <div class="flap-value" id="vFreq"><span class="flip">—</span></div>
+      <div></div>
+    </div>
+    <div class="flap-row">
+      <div class="flap-label">預估車程</div>
+      <div class="flap-value" id="vDuration"><span class="flip">—</span></div>
+      <div class="mono" style="font-size:11px;color:var(--muted)" id="vPlatform"></div>
+    </div>
+
+    <div class="legs" id="legs"></div>
+    <div class="board-foot">＊班次、車次代號與時刻為依實際距離模擬生成之示意資訊，僅供行程規劃參考，正式時刻請查詢 bahn.de 或 omio 等官方平台。</div>
+  </div>
+</div>
+
+<script>
+/* ---------------- 資料：12 個目的地 ---------------- */
+const DATA = [
+  {id:'BER', zh:'柏林', de:'Berlin', lat:52.5200, lon:13.4050, type:'city',
+    blurb:'布蘭登堡門與國會大廈，德國歷史與現代政治的交會點。', wiki:['Brandenburg Gate','Berlin']},
+  {id:'MUC', zh:'慕尼黑', de:'München', lat:48.1351, lon:11.5820, type:'city',
+    blurb:'瑪麗恩廣場與啤酒花園，巴伐利亞文化的代表城市。', wiki:['Marienplatz','Munich']},
+  {id:'HAM', zh:'漢堡', de:'Hamburg', lat:53.5511, lon:9.9937, type:'city',
+    blurb:'易北河畔港口城市，易北愛樂廳是新地標。', wiki:['Elbphilharmonie','Hamburg']},
+  {id:'CGN', zh:'科隆', de:'Köln', lat:50.9375, lon:6.9603, type:'city',
+    blurb:'雙塔哥德式科隆大教堂，萊茵河畔重要交通樞紐。', wiki:['Cologne Cathedral','Cologne']},
+  {id:'FRA', zh:'法蘭克福', de:'Frankfurt am Main', lat:50.1109, lon:8.6821, type:'city',
+    blurb:'金融摩天大樓天際線，德國最重要的鐵路與航空門戶。', wiki:['Frankfurt am Main','Frankfurt']},
+  {id:'DRS', zh:'德勒斯登', de:'Dresden', lat:51.0504, lon:13.7373, type:'city',
+    blurb:'易北河上的「易北佛羅倫斯」，茨溫格宮與聖母教堂並列。', wiki:['Frauenkirche, Dresden','Dresden']},
+  {id:'HEI', zh:'海德堡', de:'Heidelberg', lat:49.3988, lon:8.6724, type:'city',
+    blurb:'內卡河畔山丘上的古堡與德國最古老的大學城。', wiki:['Heidelberg Castle','Heidelberg']},
+  {id:'NUE', zh:'紐倫堡', de:'Nürnberg', lat:49.4521, lon:11.0767, type:'city',
+    blurb:'中世紀城牆與聖誕市集發源地，巴伐利亞第二大城。', wiki:['Nuremberg Castle','Nuremberg']},
+  {id:'ROT', zh:'羅騰堡', de:'Rothenburg ob der Tauber', lat:49.3756, lon:10.1786, type:'town',
+    blurb:'浪漫之路上保存最完整的中世紀木造小鎮。', wiki:['Rothenburg ob der Tauber']},
+  {id:'NEU', zh:'新天鵝堡', de:'Schloss Neuschwanstein', lat:47.5576, lon:10.7498, type:'town',
+    blurb:'阿爾卑斯山腳下的童話城堡，迪士尼城堡的靈感來源。', wiki:['Neuschwanstein Castle','Füssen']},
+  {id:'FRI', zh:'弗萊堡', de:'Freiburg im Breisgau', lat:47.9990, lon:7.8421, type:'city',
+    blurb:'黑森林南端的大學城，街邊小水道是城市標誌。', wiki:['Freiburg im Breisgau','Freiburg']},
+  {id:'KON', zh:'康斯坦茲', de:'Konstanz', lat:47.6603, lon:9.1758, type:'city',
+    blurb:'波登湖畔的德瑞邊境小城，湖光山色一次擁有。', wiki:['Lake Constance','Constance, Germany']}
+];
+
+const VEHICLE_WIKI = {
+  train: ['ICE 3','InterCityExpress'],
+  'regional+bus': ['Romantic Road','Touring car'],
+  coach: ['Romantic Road','Touring car']
+};
+
+/* ---------------- 工具函式 ---------------- */
+function haversine(a,b){
+  const R=6371, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(b.lat-a.lat), dLon=toRad(b.lon-a.lon);
+  const x=Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+function hashStr(s){
+  let h=0;
+  for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i)) >>> 0; }
+  return h;
+}
+function fmtDuration(mins){
+  const h=Math.floor(mins/60), m=Math.round(mins%60);
+  return h+' 小時 '+String(m).padStart(2,'0')+' 分';
+}
+function nearestHub(town){
+  let best=null, bestD=Infinity;
+  DATA.forEach(c=>{
+    if(c.type==='town') return;
+    const d=haversine(town,c);
+    if(d<bestD){ bestD=d; best=c; }
+  });
+  return best;
+}
+
+/* ---------------- 路線計算 ---------------- */
+function computeRoute(a,b){
+  const isTownA=a.type==='town', isTownB=b.type==='town';
+
+  if(isTownA && isTownB){
+    const dist=haversine(a,b);
+    const mins=dist/55*60+15;
+    const h=hashStr(a.id+b.id);
+    return {
+      mode:'長途景觀巴士', operator:'浪漫之路巴士 Romantic Road Coach (RVO)',
+      frequency:'每日 2–3 班（季節性行駛，冬季減班）',
+      duration:mins, distance:dist, platform:'巴士站 '+(1+h%6),
+      legs:[{from:a.zh, to:b.zh, vehicle:'coach', line:'RVO '+(9600+h%99)}]
+    };
+  }
+
+  if(isTownA || isTownB){
+    const town = isTownA? a : b;
+    const city = isTownA? b : a;
+    const hub = nearestHub(town);
+    const legs=[];
+    let totalDist=0, totalMins=10;
+
+    if(hub.id !== city.id){
+      const d1=haversine(city,hub);
+      const speed1 = d1>=200?150:95;
+      const t1 = d1/speed1*60;
+      const h1 = hashStr(city.id+hub.id);
+      legs.push({from:city.zh, to:hub.zh, vehicle:'train', line:(d1>=200?'ICE ':'IC ')+(100+h1%900)});
+      totalDist+=d1; totalMins+=t1+15; // 轉乘緩衝
+    }
+    const d2=haversine(hub,town);
+    const t2=d2/75*60+20;
+    const h2=hashStr(hub.id+town.id);
+    legs.push({from:hub.zh, to:town.zh, vehicle:'regional+bus', line:'RE '+(1+h2%30)+' + RVO '+(9600+hashStr(town.id+'B')%99)});
+    totalDist+=d2; totalMins+=t2;
+
+    return {
+      mode:'區域列車 + 接駁巴士（需轉乘）',
+      operator:'Deutsche Bahn (DB) ＋ 浪漫之路巴士 (RVO)',
+      frequency:'每日 5–8 班（含銜接巴士班次）',
+      duration:totalMins, distance:totalDist,
+      platform:(hub.id!==city.id? hub.zh+' 轉乘月台 '+(1+hashStr(hub.id)%20) : '月台 '+(1+hashStr(city.id+town.id)%20)),
+      legs
+    };
+  }
+
+  // 城市對城市
+  const dist=haversine(a,b);
+  const speed = dist>=200?150:95;
+  const mins = dist/speed*60+10;
+  const h=hashStr(a.id+b.id);
+  const isICE = dist>=200;
+  return {
+    mode: isICE? 'ICE 高速列車':'IC 城際列車',
+    operator:'Deutsche Bahn (DB)',
+    frequency: isICE? '每小時 1 班（尖峰時段加開）':'每小時 1–2 班',
+    duration:mins, distance:dist,
+    platform:'月台 '+(1+h%24),
+    legs:[{from:a.zh, to:b.zh, vehicle:'train', line:(isICE?'ICE ':'IC ')+(100+h%900)}]
+  };
+}
+
+/* ---------------- 圖片載入（取自維基百科，依目的地/車輛即時抓取縮圖） ---------------- */
+const imgCache = new Map();
+async function fetchOneTitle(title){
+  try{
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(title)+
+                '&prop=pageimages&format=json&pithumbsize=640&origin=*';
+    const r = await fetch(url);
+    const j = await r.json();
+    const pages = j.query && j.query.pages;
+    if(!pages) return null;
+    const page = Object.values(pages)[0];
+    return (page && page.thumbnail && page.thumbnail.source) || null;
+  }catch(e){ return null; }
+}
+function fetchThumb(titles){
+  const list = Array.isArray(titles) ? titles : [titles];
+  const key = list.join('|');
+  if(imgCache.has(key)) return imgCache.get(key);
+  const p = (async ()=>{
+    for(const t of list){
+      const src = await fetchOneTitle(t);
+      if(src) return src;
+    }
+    return null;
+  })();
+  imgCache.set(key, p);
+  return p;
+}
+function applyImg(imgEl, fallbackEl, titles){
+  fetchThumb(titles).then(src=>{
+    if(src){
+      imgEl.src = src;
+      imgEl.onload = ()=> imgEl.classList.add('loaded');
+      if(fallbackEl) fallbackEl.style.display='none';
+    }
+  });
+}
+
+/* ---------------- 渲染：景點卡片 ---------------- */
+const grid = document.getElementById('grid');
+let selected = []; // 最多 2 個 id，依選擇順序
+
+DATA.forEach(loc=>{
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.type = 'button';
+  card.setAttribute('aria-pressed','false');
+  card.dataset.id = loc.id;
+  card.innerHTML = `
+    <div class="thumb-wrap">
+      <img alt="${loc.zh}">
+      <div class="thumb-fallback">📍</div>
+      <div class="badge"></div>
+    </div>
+    <div class="card-body">
+      <div class="de">${loc.de}</div>
+      <div class="zh">${loc.zh}</div>
+      <div class="blurb">${loc.blurb}</div>
+    </div>`;
+  card.addEventListener('click', ()=> toggleSelect(loc.id));
+  grid.appendChild(card);
+  applyImg(card.querySelector('img'), card.querySelector('.thumb-fallback'), loc.wiki);
+});
+
+function toggleSelect(id){
+  const idx = selected.indexOf(id);
+  if(idx>-1){
+    selected.splice(idx,1);
+  } else {
+    selected.push(id);
+    if(selected.length>2) selected.shift();
+  }
+  renderSelection();
+}
+
+function renderSelection(){
+  document.querySelectorAll('.card').forEach(card=>{
+    const id = card.dataset.id;
+    const order = selected.indexOf(id);
+    const badge = card.querySelector('.badge');
+    if(order>-1){
+      card.classList.add('selected');
+      card.setAttribute('aria-pressed','true');
+      badge.textContent = (order+1);
+    } else {
+      card.classList.remove('selected');
+      card.setAttribute('aria-pressed','false');
+      badge.textContent='';
+    }
+  });
+
+  const dot1=document.getElementById('dot1'), dot2=document.getElementById('dot2');
+  dot1.classList.toggle('filled', selected.length>=1);
+  dot2.classList.toggle('filled', selected.length>=2);
+  const statusTxt=document.getElementById('statusTxt');
+
+  const board=document.getElementById('board');
+  const hint=document.getElementById('emptyHint');
+
+  if(selected.length<2){
+    board.classList.remove('show');
+    hint.style.display = selected.length===1 ? 'block' : 'none';
+    statusTxt.textContent = selected.length===0? '請選擇第 1 個地點' : '再選 1 個地點以查看交通方式';
+  } else {
+    hint.style.display='none';
+    statusTxt.textContent = '已選擇 2 個地點 — 看板顯示交通方式';
+    showRoute(selected[0], selected[1]);
+  }
+}
+
+/* ---------------- 渲染：班次看板 ---------------- */
+function flap(el, text){
+  el.innerHTML = '<span class="flip">'+text+'</span>';
+}
+
+function showRoute(idA, idB){
+  const a = DATA.find(d=>d.id===idA);
+  const b = DATA.find(d=>d.id===idB);
+  const r = computeRoute(a,b);
+
+  document.getElementById('boardRoute').innerHTML =
+    a.zh + ' <span class="arrow">⇌</span> ' + b.zh;
+  document.getElementById('boardSub').textContent =
+    a.de + ' ⇌ ' + b.de + ' ・ 直線距離約 ' + Math.round(r.distance) + ' km';
+
+  flap(document.getElementById('vMode'), r.mode);
+  flap(document.getElementById('vOperator'), r.operator);
+  flap(document.getElementById('vFreq'), r.frequency);
+  flap(document.getElementById('vDuration'), fmtDuration(r.duration));
+  document.getElementById('vPlatform').textContent = r.platform;
+
+  const legsEl = document.getElementById('legs');
+  legsEl.innerHTML='';
+  r.legs.forEach(leg=>{
+    const wiki = VEHICLE_WIKI[leg.vehicle] || 'ICE 3';
+    const div = document.createElement('div');
+    div.className='leg-card';
+    div.innerHTML = `
+      <img alt="">
+      <div class="leg-text">
+        <div class="lt-line">${leg.line}</div>
+        <div class="lt-route">${leg.from} → ${leg.to}</div>
+      </div>`;
+    legsEl.appendChild(div);
+    applyImg(div.querySelector('img'), null, wiki);
+  });
+
+  document.getElementById('board').classList.add('show');
+}
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  selected = [];
+  renderSelection();
+});
+
+renderSelection();
+</script>
+</body>
+</html>
